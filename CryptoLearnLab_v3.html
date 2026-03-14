@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoLearn Lab</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Consolas,monospace;background:#050d18;color:#a8c0d8;display:flex;min-height:100vh}
+
+/* SIDEBAR */
+#sb{width:210px;min-height:100vh;background:#070f1e;border-right:1px solid #162235;flex-shrink:0;overflow-y:auto;position:sticky;top:0;max-height:100vh}
+.logo{padding:16px;border-bottom:1px solid #162235}
+.logo h1{font-size:15px;color:#00ff88;letter-spacing:3px;font-weight:900}
+.logo p{font-size:9px;color:#00c4ff;letter-spacing:3px;margin-top:2px}
+.ng{padding:6px 0}
+.nl{padding:5px 14px 2px;font-size:9px;color:#3a5570;letter-spacing:2px}
+.ni{padding:7px 14px;cursor:pointer;font-size:11px;color:#4a6480;border-left:2px solid transparent;display:block;text-decoration:none;transition:all .15s}
+.ni:hover{background:rgba(0,255,136,.05);color:#a8c0d8}
+.ni.on{background:rgba(0,255,136,.1);color:#00ff88;border-left-color:#00ff88}
+
+/* MAIN */
+#mn{flex:1;overflow-x:hidden}
+#hd{padding:10px 20px;border-bottom:1px solid #162235;background:#070f1e;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:9}
+#hd-t{font-size:11px;color:#00ff88;letter-spacing:2px;font-weight:bold}
+#ct{padding:20px;max-width:860px}
+
+/* CARDS */
+.card{background:#0b1526;border:1px solid #162235;border-radius:7px;padding:16px;margin-bottom:14px}
+.ct{display:flex;align-items:center;gap:7px;margin-bottom:11px}
+.cb{width:3px;height:15px;border-radius:2px;flex-shrink:0}
+.cl{font-size:10px;letter-spacing:2px;font-weight:bold}
+
+/* INFO BOXES */
+.ib{background:#060e1a;border-radius:4px;padding:9px 12px;margin:6px 0;font-size:11px;line-height:1.7;border-left:2px solid #162235}
+.ib.G{border-left-color:#00ff88;background:rgba(0,255,136,.04)}
+.ib.C{border-left-color:#00c4ff;background:rgba(0,196,255,.04)}
+.ib.O{border-left-color:#ff8c00;background:rgba(255,140,0,.04)}
+.ib.P{border-left-color:#ff0066;background:rgba(255,0,102,.04)}
+.ib.V{border-left-color:#9955ff;background:rgba(153,85,255,.04)}
+.ib-h{font-size:9px;letter-spacing:1px;font-weight:bold;margin-bottom:3px}
+.ib.G .ib-h{color:#00ff88}.ib.C .ib-h{color:#00c4ff}
+.ib.O .ib-h{color:#ff8c00}.ib.P .ib-h{color:#ff0066}.ib.V .ib-h{color:#9955ff}
+
+/* FORMULA */
+.fm{background:#040b15;border:1px solid #162235;border-left:2px solid #ffd700;border-radius:4px;padding:6px 12px;font-size:12px;color:#ffd700;margin:6px 0}
+
+/* INPUTS */
+input,textarea{background:#04090f;border:1px solid #162235;color:#00ff88;padding:7px 10px;border-radius:4px;font-family:Consolas,monospace;font-size:12px;outline:none;width:100%;display:block}
+input:focus,textarea:focus{border-color:#00ff88}
+textarea{resize:vertical}
+.ig{margin-bottom:9px}
+.il{font-size:9px;color:#3a5570;letter-spacing:1px;margin-bottom:4px;display:block}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.r4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px}
+
+/* BUTTONS */
+button{padding:7px 15px;border-radius:4px;cursor:pointer;font-family:Consolas,monospace;font-size:11px;letter-spacing:1px;transition:all .2s;border:1px solid}
+.bg{background:#00ff88;border-color:#00ff88;color:#000;font-weight:bold}
+.bg:hover{background:transparent;color:#00ff88}
+.bc{background:#00c4ff;border-color:#00c4ff;color:#000;font-weight:bold}
+.bc:hover{background:transparent;color:#00c4ff}
+.bo{background:transparent;border-color:#3a5570;color:#3a5570}
+.bo:hover{border-color:#a8c0d8;color:#a8c0d8}
+button:disabled{opacity:.4;cursor:not-allowed}
+.brow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px}
+
+/* STEPPER */
+.sp{display:flex;align-items:center;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.sd{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:bold;cursor:pointer;flex-shrink:0;border:1px solid #162235;transition:all .2s}
+.sd.dn{background:#00ff88;color:#000;border-color:#00ff88}
+.sd.ac{background:#00c4ff;color:#000;border-color:#00c4ff;box-shadow:0 0 8px #00c4ff}
+.sd.pd{background:#060e1a;color:#3a5570}
+.sl{height:2px;flex:1;max-width:24px;min-width:8px;flex-shrink:0}
+.sl.dn{background:#00ff88}.sl.pd{background:#060e1a}
+.sb{background:#0e1a2e;border:1px solid #00c4ff;border-left:3px solid #00c4ff;border-radius:5px;padding:13px}
+.sh{font-size:9px;color:#00c4ff;letter-spacing:1px;margin-bottom:7px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{color:#00ff88;font-size:9px;letter-spacing:1px;text-align:left;padding:5px 7px;border-bottom:1px solid #162235;white-space:nowrap}
+td{padding:5px 7px;border-bottom:1px solid #060e1a}
+.tw{overflow-x:auto}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+
+/* STAT BOXES */
+.st{background:#060e1a;border:1px solid #162235;border-radius:5px;padding:9px;text-align:center}
+.sv{font-size:20px;font-weight:bold;margin-bottom:2px}
+.sl2{font-size:9px;color:#3a5570;letter-spacing:1px}
+
+/* RESULT */
+.rb{background:rgba(0,255,136,.07);border:1px solid #00ff88;border-radius:6px;padding:12px;text-align:center;margin-top:9px}
+.rv{font-size:16px;font-weight:bold;color:#00ff88;margin-bottom:2px}
+.rl{font-size:10px;color:#3a5570}
+
+/* CIPHER CHARS */
+.cr{display:flex;flex-wrap:wrap;gap:3px;margin:7px 0}
+.cc{display:flex;flex-direction:column;align-items:center;background:#060e1a;border:1px solid #162235;border-radius:3px;padding:3px 5px;min-width:28px}
+.cc.ac{background:rgba(0,196,255,.1);border-color:#00c4ff}
+.cc.sk{opacity:.4}
+.co{font-size:13px}
+.ce{font-size:13px;color:#00ff88;font-weight:bold}
+.ck{font-size:8px;color:#00c4ff}
+
+/* PLAYFAIR */
+.pg{display:inline-grid;grid-template-columns:repeat(5,36px);gap:2px}
+.pc{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#060e1a;border:1px solid #162235;font-size:12px;font-weight:bold;border-radius:3px;transition:all .2s}
+.pc.h1{background:rgba(0,255,136,.2);border-color:#00ff88;color:#00ff88}
+.pc.h2{background:rgba(0,196,255,.2);border-color:#00c4ff;color:#00c4ff}
+
+/* AES */
+.ag{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;max-width:200px}
+.ac2{height:40px;display:flex;align-items:center;justify-content:center;background:#060e1a;border:1px solid #162235;border-radius:3px;font-size:11px;font-weight:bold;transition:all .3s}
+.ac2.hi{background:rgba(0,255,136,.15);border-color:#00ff88;color:#00ff88}
+.ac2.h2{background:rgba(0,196,255,.15);border-color:#00c4ff;color:#00c4ff}
+
+/* DASHBOARD */
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:11px}
+.ac3{background:#0b1526;border:1px solid #162235;border-radius:7px;padding:13px;cursor:pointer;transition:all .18s}
+.ac3:hover{transform:translateY(-2px);border-color:#1e2f48;background:#0e1a2e}
+.ai{font-size:20px;margin-bottom:6px}
+.an{font-size:12px;font-weight:bold;margin-bottom:2px}
+.at{font-size:9px;color:#3a5570}
+.ab{height:2px;border-radius:2px;margin-top:9px;opacity:.6}
+
+/* QUIZ */
+.qc{background:#0b1526;border:1px solid #162235;border-radius:6px;padding:14px;margin-bottom:9px}
+.qq{font-size:12px;margin-bottom:11px;line-height:1.5}
+.qo{display:flex;align-items:center;gap:7px;padding:7px 9px;background:#060e1a;border:1px solid #162235;border-radius:4px;cursor:pointer;margin-bottom:5px;font-size:11px;transition:all .15s}
+.qo:hover{border-color:#00c4ff;color:#00c4ff}
+.qo.ok{background:rgba(0,255,136,.08);border-color:#00ff88;color:#00ff88}
+.qo.no{background:rgba(255,0,102,.08);border-color:#ff0066;color:#ff0066}
+.qo.sel{border-color:#00c4ff}
+
+/* COLORS */
+.G{color:#00ff88}.C{color:#00c4ff}.O{color:#ff8c00}.P{color:#ff0066}.V{color:#9955ff}.Y{color:#ffd700}.M{color:#3a5570}
+.bold{font-weight:bold}.f11{font-size:11px}.f10{font-size:10px}.f9{font-size:9px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mb8{margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div id="sb">
+  <div class="logo"><h1>CRYPTO</h1><p>LEARN LAB</p></div>
+  <div class="ng">
+    <a class="ni" href="#" onclick="show('dash');return false">⊞ Dashboard</a>
+  </div>
+  <div class="ng">
+    <div class="nl">KEY EXCHANGE</div>
+    <a class="ni" href="#" onclick="show('dh');return false">🔑 Diffie-Hellman</a>
+  </div>
+  <div class="ng">
+    <div class="nl">ASYMMETRIC</div>
+    <a class="ni" href="#" onclick="show('rsa');return false">🔐 RSA Algorithm</a>
+  </div>
+  <div class="ng">
+    <div class="nl">NUMBER THEORY</div>
+    <a class="ni" href="#" onclick="show('euclid');return false">÷ Euclidean GCD</a>
+    <a class="ni" href="#" onclick="show('exteuc');return false">∞ Extended Euclidean</a>
+    <a class="ni" href="#" onclick="show('fermat');return false">ℱ Fermat's Theorem</a>
+    <a class="ni" href="#" onclick="show('euler');return false">φ Euler's Theorem</a>
+    <a class="ni" href="#" onclick="show('modular');return false">⊕ Modular Arithmetic</a>
+  </div>
+  <div class="ng">
+    <div class="nl">CLASSICAL CIPHERS</div>
+    <a class="ni" href="#" onclick="show('caesar');return false">C Caesar Cipher</a>
+    <a class="ni" href="#" onclick="show('playfair');return false">■ Playfair Cipher</a>
+    <a class="ni" href="#" onclick="show('vigenere');return false">V Vigenère Cipher</a>
+  </div>
+  <div class="ng">
+    <div class="nl">SYMMETRIC</div>
+    <a class="ni" href="#" onclick="show('des');return false">🔒 DES Encryption</a>
+    <a class="ni" href="#" onclick="show('aes');return false">🛡 AES Encryption</a>
+  </div>
+  <div class="ng">
+    <div class="nl">HASH & PKI</div>
+    <a class="ni" href="#" onclick="show('sha256');return false"># SHA-256</a>
+    <a class="ni" href="#" onclick="show('digsig');return false">✍ Digital Signatures</a>
+  </div>
+  <div class="ng">
+    <div class="nl">PRACTICE</div>
+    <a class="ni" href="#" onclick="show('quiz');return false">❓ Quiz Mode</a>
+  </div>
+</div>
+
+<div id="mn">
+  <div id="hd"><span id="hd-t">DASHBOARD</span></div>
+  <div id="ct"></div>
+</div>
+
+<script>
+// ─── MATH ────────────────────────────────────────────────
+function modpow(base,exp,mod){
+  if(mod===1)return 0;
+  let r=1n,b=BigInt(base)%BigInt(mod),e=BigInt(exp),m=BigInt(mod);
+  while(e>0n){if(e%2n===1n)r=r*b%m;e>>=1n;b=b*b%m;}
+  return Number(r);
+}
+function gcd_steps(a,b){
+  a=Math.abs(+a);b=Math.abs(+b);
+  var steps=[];
+  while(b){var q=Math.floor(a/b),r=a%b;steps.push({a,b,q,r});a=b;b=r;}
+  return{gcd:a,steps};
+}
+function ext_gcd(a0,b0){
+  var r0=a0,r1=b0,s0=1,s1=0,t0=0,t1=1,rows=[];
+  while(r1){
+    var q=Math.floor(r0/r1);
+    rows.push({q,r:r0,s:s0,t:t0});
+    var nr=r0-q*r1,ns=s0-q*s1,nt=t0-q*t1;
+    r0=r1;r1=nr;s0=s1;s1=ns;t0=t1;t1=nt;
+  }
+  rows.push({q:'—',r:r0,s:s0,t:t0,fin:true});
+  return{gcd:r0,x:s0,y:t0,rows};
+}
+function modinv(a,m){var r=ext_gcd(((a%m)+m)%m,m);return r.gcd!==1?null:((r.x%m)+m)%m;}
+function isprime(n){n=+n;if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return false;return true;}
+function phi(n){var r=n,t=n,f=[];for(var p=2;p*p<=t;p++){if(t%p===0){while(t%p===0)t=Math.floor(t/p);f.push(p);r-=Math.floor(r/p);}}if(t>1){f.push(t);r-=Math.floor(r/t);}return{phi:r,factors:f};}
+
+// Caesar
+function caesar(text,shift,dec){
+  var s=((dec?26-shift%26:shift%26)+26)%26,steps=[],out=[];
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(/[a-zA-Z]/.test(c)){
+      var base=c>='a'?97:65,p=c.charCodeAt(0)-base,en=(p+s)%26;
+      steps.push({c,p,s,en,enc:String.fromCharCode(en+base),f:'('+p+'+'+s+')%26='+en});
+      out.push(String.fromCharCode(en+base));
+    }else{steps.push({c,skip:1});out.push(c);}
+  }
+  return{result:out.join(''),steps};
+}
+
+// Vigenere
+function vigenere(text,key,dec){
+  var k=(key.toUpperCase().replace(/[^A-Z]/g,'')||'A'),ki=0,steps=[],out=[];
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(/[a-zA-Z]/.test(c)){
+      var base=c>='a'?97:65,p=c.toUpperCase().charCodeAt(0)-65,kv=k[ki%k.length].charCodeAt(0)-65;
+      var en=dec?(p-kv+26)%26:(p+kv)%26;
+      steps.push({c,kc:k[ki%k.length],p,kv,en,enc:String.fromCharCode(en+base),f:dec?'('+p+'-'+kv+'+26)%26='+en:'('+p+'+'+kv+')%26='+en});
+      out.push(String.fromCharCode(en+base));ki++;
+    }else{steps.push({c,skip:1});out.push(c);}
+  }
+  return{result:out.join(''),steps};
+}
+
+// Playfair
+function pf_grid(key){
+  var seen=new Set(),chars=[];
+  for(var c of (key+'ABCDEFGHIKLMNOPQRSTUVWXYZ').toUpperCase()){
+    var x=c==='J'?'I':c;
+    if(/[A-Z]/.test(x)&&!seen.has(x)){seen.add(x);chars.push(x);}
+  }
+  var g=[];for(var i=0;i<5;i++)g.push(chars.slice(i*5,i*5+5));
+  return g;
+}
+function pf_enc(text,key){
+  var grid=pf_grid(key),pos={};
+  grid.forEach(function(row,r){row.forEach(function(c,col){pos[c]={r,c:col};});});
+  var cl=text.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,'');
+  var pairs=[],j=0;
+  while(j<cl.length){
+    var a=cl[j];
+    if(j+1>=cl.length){pairs.push([a,'X']);j++;}
+    else if(cl[j]===cl[j+1]){pairs.push([a,'X']);j++;}
+    else{pairs.push([a,cl[j+1]]);j+=2;}
+  }
+  var steps=[],res=[];
+  for(var i=0;i<pairs.length;i++){
+    var A=pairs[i][0],B=pairs[i][1];
+    var pa=pos[A]||{r:0,c:0},pb=pos[B]||{r:1,c:1};
+    var ca,cb,rule;
+    if(pa.r===pb.r){ca=grid[pa.r][(pa.c+1)%5];cb=grid[pb.r][(pb.c+1)%5];rule='Same Row → shift right';}
+    else if(pa.c===pb.c){ca=grid[(pa.r+1)%5][pa.c];cb=grid[(pb.r+1)%5][pb.c];rule='Same Column → shift down';}
+    else{ca=grid[pa.r][pb.c];cb=grid[pb.r][pa.c];rule='Rectangle → swap columns';}
+    steps.push({A,B,ca,cb,rule,pa,pb});res.push(ca,cb);
+  }
+  return{result:res.join(''),steps,grid};
+}
+
+async function sha256(text){
+  try{
+    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+  }catch(e){return 'Error: Use localhost (python3 -m http.server 8080) for SHA-256';}
+}
+
+// ─── STEPPER ────────────────────────────────────────────────
+var STEP={steps:[],cur:0,id:''};
+function init_stepper(steps,containerId){
+  STEP={steps:steps,cur:0,id:containerId};
+  render_stepper();
+}
+function render_stepper(){
+  var s=STEP,n=s.steps.length,i=s.cur;
+  if(!n)return;
+  var el=document.getElementById(s.id);
+  if(!el)return;
+  var dots='';
+  for(var j=0;j<n;j++){
+    var cls=j<i?'dn':j===i?'ac':'pd';
+    dots+='<div class="sd '+cls+'" onclick="gostep('+j+')">'+(j<i?'✓':j+1)+'</div>';
+    if(j<n-1)dots+='<div class="sl '+(j<i?'dn':'pd')+'"></div>';
+  }
+  el.innerHTML='<div class="sp">'+dots+'</div>'
+    +'<div class="sb"><div class="sh">STEP '+(i+1)+' OF '+n+'</div>'+s.steps[i]+'</div>'
+    +'<div class="brow" style="margin-top:10px">'
+    +'<button class="bo" onclick="gostep('+(i-1)+')" '+(i===0?'disabled':'')+'>← Prev</button>'
+    +'<button class="bc" onclick="gostep('+(i+1)+')" '+(i===n-1?'disabled':'')+'>Next →</button>'
+    +'<button class="bo" onclick="gostep(0)">↺ Reset</button>'
+    +'<span class="M f9" style="margin-left:auto">'+(i+1)+'/'+n+'</span>'
+    +'</div>';
+}
+function gostep(i){
+  STEP.cur=Math.max(0,Math.min(i,STEP.steps.length-1));
+  render_stepper();
+}
+
+// ─── NAV ────────────────────────────────────────────────────
+var TITLES={dash:'DASHBOARD',dh:'DIFFIE-HELLMAN',rsa:'RSA ALGORITHM',
+  euclid:'EUCLIDEAN GCD',exteuc:'EXTENDED EUCLIDEAN',fermat:"FERMAT'S THEOREM",
+  euler:"EULER'S THEOREM",modular:'MODULAR ARITHMETIC',
+  caesar:'CAESAR CIPHER',playfair:'PLAYFAIR CIPHER',vigenere:'VIGENÈRE CIPHER',
+  des:'DES ENCRYPTION',aes:'AES ENCRYPTION',sha256:'SHA-256',digsig:'DIGITAL SIGNATURES',quiz:'QUIZ MODE'};
+
+function show(id){
+  document.getElementById('hd-t').textContent=TITLES[id]||id.toUpperCase();
+  document.querySelectorAll('.ni').forEach(function(el){el.classList.remove('on');});
+  document.querySelectorAll('.ni').forEach(function(el){
+    if(el.getAttribute('onclick')&&el.getAttribute('onclick').indexOf("'"+id+"'")>=0)el.classList.add('on');
+  });
+  STEP={steps:[],cur:0,id:''};
+  var fn=window['pg_'+id];
+  if(typeof fn==='function'){fn();}
+  else{document.getElementById('ct').innerHTML='<div class="card"><p class="M">Page not found: '+id+'</p></div>';}
+  window.scrollTo(0,0);
+  document.getElementById('mn').scrollTop=0;
+}
+
+// ─── HTML HELPERS ────────────────────────────────────────────
+function card(col,title,body){return '<div class="card"><div class="ct"><div class="cb" style="background:'+col+'"></div><span class="cl" style="color:'+col+'">'+title+'</span></div>'+body+'</div>';}
+function ib(t,title,body){return '<div class="ib '+t+'"><div class="ib-h">'+title+'</div>'+body+'</div>';}
+function fm(f){return '<div class="fm">'+f+'</div>';}
+function rb(v,l){return '<div class="rb"><div class="rv">'+v+'</div><div class="rl">'+l+'</div></div>';}
+function st(val,lbl,col){return '<div class="st"><div class="sv" style="color:'+(col||'#00ff88')+'">'+val+'</div><div class="sl2">'+lbl+'</div></div>';}
+function g2(a,b){return '<div class="g2">'+a+b+'</div>';}
+function g3(a,b,c){return '<div class="g3">'+a+b+c+'</div>';}
+
+// ─── PAGES ───────────────────────────────────────────────────
+
+// DASHBOARD
+window.pg_dash=function(){
+  var groups=[
+    {label:'Key Exchange',col:'#00ff88',items:[{id:'dh',icon:'🔑',name:'Diffie-Hellman',cat:'Key Exchange'}]},
+    {label:'Asymmetric',col:'#00c4ff',items:[{id:'rsa',icon:'🔐',name:'RSA Algorithm',cat:'Asymmetric'}]},
+    {label:'Number Theory',col:'#ff8c00',items:[
+      {id:'euclid',icon:'÷',name:'Euclidean GCD',cat:'Number Theory'},
+      {id:'exteuc',icon:'∞',name:'Extended Euclidean',cat:'Number Theory'},
+      {id:'fermat',icon:'ℱ',name:"Fermat's Theorem",cat:'Number Theory'},
+      {id:'euler',icon:'φ',name:"Euler's Theorem",cat:'Number Theory'},
+      {id:'modular',icon:'⊕',name:'Modular Arithmetic',cat:'Number Theory'},
+    ]},
+    {label:'Classical Ciphers',col:'#ffd700',items:[
+      {id:'caesar',icon:'C',name:'Caesar Cipher',cat:'Classical'},
+      {id:'playfair',icon:'■',name:'Playfair Cipher',cat:'Classical'},
+      {id:'vigenere',icon:'V',name:'Vigenère Cipher',cat:'Classical'},
+    ]},
+    {label:'Symmetric',col:'#00ff88',items:[
+      {id:'des',icon:'🔒',name:'DES Encryption',cat:'Symmetric'},
+      {id:'aes',icon:'🛡',name:'AES Encryption',cat:'Symmetric'},
+    ]},
+    {label:'Hash & PKI',col:'#9955ff',items:[
+      {id:'sha256',icon:'#',name:'SHA-256 Hashing',cat:'Hashing'},
+      {id:'digsig',icon:'✍',name:'Digital Signatures',cat:'PKI'},
+    ]},
+  ];
+  var h=card('#00ff88','CRYPTOLEARN LAB',
+    '<p class="f11 mb8">Interactive Cryptography — Mumbai University, Semester 6</p>'
+    +g3(st(14,'Algorithms'),st(7,'Categories','#00c4ff'),st(12,'Quiz Questions','#ff8c00'))
+  );
+  groups.forEach(function(g){
+    h+='<div style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">'
+      +'<div style="width:2px;height:13px;background:'+g.col+'"></div>'
+      +'<span style="font-size:9px;color:'+g.col+';letter-spacing:2px">'+g.label.toUpperCase()+'</span></div>'
+      +'<div class="dg">';
+    g.items.forEach(function(a){
+      h+='<div class="ac3" onclick="show(\''+a.id+'\')">'
+        +'<div class="ai">'+a.icon+'</div>'
+        +'<div class="an">'+a.name+'</div>'
+        +'<div class="at">'+a.cat+'</div>'
+        +'<div class="ab" style="background:'+g.col+'"></div>'
+        +'</div>';
+    });
+    h+='</div></div>';
+  });
+  document.getElementById('ct').innerHTML=h;
+};
+
+// DIFFIE-HELLMAN
+window.pg_dh=function(){
+  document.getElementById('ct').innerHTML=
+    card('#00ff88','THEORY — DIFFIE-HELLMAN KEY EXCHANGE (1976)',
+      '<p class="f11 mb8" style="line-height:1.8">Allows two parties to establish a <b class="G">shared secret over an insecure channel</b> without transmitting the secret. Foundation of HTTPS, SSH, VPN.</p>'
+      +fm('A = g<sup>a</sup> mod p &nbsp;|&nbsp; B = g<sup>b</sup> mod p &nbsp;|&nbsp; Shared S = B<sup>a</sup> mod p = A<sup>b</sup> mod p')
+      +g2(ib('C','Core Idea','Public params g and p are shared. Private keys a and b stay secret. Shared secret is derived independently by both parties.'),
+          ib('P','Security Basis','Breaking requires solving the Discrete Logarithm Problem: given g,p,A — find a. Computationally infeasible with large primes.'))
+    )
+    +card('#00c4ff','INTERACTIVE SIMULATOR',
+      '<div class="r4">'
+      +'<div class="ig"><label class="il">Prime p</label><input type="number" id="dhp" value="23"></div>'
+      +'<div class="ig"><label class="il">Generator g</label><input type="number" id="dhg" value="5"></div>'
+      +'<div class="ig"><label class="il" style="color:#00ff88">Alice\'s key a</label><input type="number" id="dha" value="6"></div>'
+      +'<div class="ig"><label class="il" style="color:#00c4ff">Bob\'s key b</label><input type="number" id="dhb" value="15"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_dh()">▶ Run Simulation</button>'
+    )
+    +'<div id="dh-out"></div>';
+};
+window.run_dh=function(){
+  var p=+document.getElementById('dhp').value,g=+document.getElementById('dhg').value;
+  var a=+document.getElementById('dha').value,b=+document.getElementById('dhb').value;
+  var A=modpow(g,a,p),B=modpow(g,b,p),sA=modpow(B,a,p),sB=modpow(A,b,p);
+  var steps=[
+    '<p class="f11 mb8">Both agree on <b class="Y">public parameters</b> visible to all, including attackers.</p>'
+    +g2(st(p,'Prime p (modulus)'),st(g,'Generator g','#00c4ff'))
+    +ib('O','Why prime?','A prime modulus ensures g is a primitive root — generates all values 1 to p-1. Critical for security.'),
+
+    '<p class="f11 mb8"><b class="G">Alice</b> picks secret <b class="Y">a='+a+'</b> and computes her public key:</p>'
+    +fm('A = g<sup>a</sup> mod p = '+g+'<sup>'+a+'</sup> mod '+p+' = <span class="G">'+A+'</span>')
+    +g2(st(a,'Private key a (SECRET)','#ff0066'),st(A,'Alice public key A','#00ff88')),
+
+    '<p class="f11 mb8"><b class="C">Bob</b> picks secret <b class="Y">b='+b+'</b> and computes his public key:</p>'
+    +fm('B = g<sup>b</sup> mod p = '+g+'<sup>'+b+'</sup> mod '+p+' = <span class="C">'+B+'</span>')
+    +g2(st(b,'Private key b (SECRET)','#ff0066'),st(B,'Bob public key B','#00c4ff')),
+
+    '<p class="f11 mb8">They exchange public keys over an <b class="P">insecure channel</b> — anyone can see A='+A+' and B='+B+'.</p>'
+    +ib('P','Attacker sees:','p='+p+', g='+g+', A='+A+', B='+B+' — but CANNOT find a or b without solving the Discrete Logarithm Problem!'),
+
+    '<p class="f11 mb8"><b class="Y">Magic moment!</b> Both independently compute the SAME secret:</p>'
+    +fm('Alice: S = B<sup>a</sup> mod p = '+B+'<sup>'+a+'</sup> mod '+p+' = <span class="G">'+sA+'</span>')
+    +fm('Bob:   S = A<sup>b</sup> mod p = '+A+'<sup>'+b+'</sup> mod '+p+' = <span class="C">'+sB+'</span>')
+    +(sA===sB?rb('SHARED SECRET = '+sA,'Both computed the same secret independently!'):ib('P','Error','Values do not match. Try a valid prime p.'))
+    +ib('O','Why it works:','(g<sup>b</sup>)<sup>a</sup> = g<sup>ab</sup> = (g<sup>a</sup>)<sup>b</sup> (mod p). Both equal g<sup>ab</sup> mod p.')
+  ];
+  document.getElementById('dh-out').innerHTML=card('#ffd700','STEP-BY-STEP EXECUTION','<div id="dh-step"></div>');
+  init_stepper(steps,'dh-step');
+};
+
+// RSA
+window.pg_rsa=function(){
+  document.getElementById('ct').innerHTML=
+    card('#00c4ff','THEORY — RSA (RIVEST-SHAMIR-ADLEMAN, 1977)',
+      '<p class="f11 mb8" style="line-height:1.8">Most widely used <b class="C">public-key cryptosystem</b>. Security relies on difficulty of factoring large numbers. Used everywhere: HTTPS, digital signatures, SSL certificates.</p>'
+      +g3(ib('G','Key Gen','n=pq, φ=(p-1)(q-1), choose e with gcd(e,φ)=1, find d=e<sup>-1</sup> mod φ'),
+          ib('C','Encrypt','C = M<sup>e</sup> mod n'),
+          ib('P','Decrypt','M = C<sup>d</sup> mod n'))
+    )
+    +card('#00ff88','INTERACTIVE SIMULATOR',
+      '<div class="r4">'
+      +'<div class="ig"><label class="il">Prime p</label><input type="number" id="rsap" value="11"></div>'
+      +'<div class="ig"><label class="il">Prime q</label><input type="number" id="rsaq" value="13"></div>'
+      +'<div class="ig"><label class="il">Exponent e</label><input type="number" id="rsae" value="7"></div>'
+      +'<div class="ig"><label class="il">Message M</label><input type="number" id="rsam" value="42"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_rsa()">▶ Generate Keys & Encrypt</button>'
+    )
+    +'<div id="rsa-out"></div>';
+};
+window.run_rsa=function(){
+  var p=+document.getElementById('rsap').value,q=+document.getElementById('rsaq').value;
+  var e=+document.getElementById('rsae').value,msg=+document.getElementById('rsam').value;
+  if(!isprime(p)||!isprime(q)){alert('p and q must both be prime numbers!');return;}
+  var n=p*q,ph=(p-1)*(q-1);
+  if(e<=1||e>=ph||gcd_steps(e,ph).gcd!==1){
+    for(e=2;e<ph;e++)if(gcd_steps(e,ph).gcd===1)break;
+  }
+  var d=modinv(e,ph);
+  if(d===null){alert('Could not compute modular inverse. Try different values.');return;}
+  var C=modpow(msg,e,n),M2=modpow(C,d,n);
+  var steps=[
+    '<p class="f11 mb8">Pick two primes, kept <b class="P">secret forever</b>.</p>'
+    +g2(st(p,'Prime p'),st(q,'Prime q','#00c4ff'))
+    +fm('n = p × q = '+p+' × '+q+' = <span class="G">'+n+'</span> (public modulus)')
+    +fm('φ(n) = (p-1)(q-1) = '+((p-1)*(q-1))+' (Euler totient)'),
+
+    '<p class="f11 mb8">Choose <b class="Y">public exponent e</b>: must satisfy gcd(e,φ)=1.</p>'
+    +fm('e = '+e+', gcd('+e+', '+ph+') = 1 ✓')
+    +ib('G','Public Key','(e='+e+', n='+n+') — share openly!'),
+
+    '<p class="f11 mb8">Compute <b class="P">private key d</b> via Extended Euclidean: e×d ≡ 1 (mod φ)</p>'
+    +fm(e+' × '+d+' mod '+ph+' = '+((e*d)%ph)+' ✓ &nbsp;→&nbsp; d = <span class="P">'+d+'</span>')
+    +g2(ib('G','Public Key (share)','e='+e+', n='+n),ib('P','Private Key (SECRET)','d='+d+', n='+n)),
+
+    '<p class="f11 mb8"><b class="C">Encrypt</b> M='+msg+' with public key:</p>'
+    +fm('C = M<sup>e</sup> mod n = '+msg+'<sup>'+e+'</sup> mod '+n+' = <span class="C">'+C+'</span>')
+    +g2(st(msg,'Plaintext M','#a8c0d8'),st(C,'Ciphertext C','#00c4ff'))
+    +ib('O','Security','Without d, recovering M from C requires factoring n='+n+'. Infeasible for large n.'),
+
+    '<p class="f11 mb8"><b class="G">Decrypt</b> C='+C+' with private key:</p>'
+    +fm('M = C<sup>d</sup> mod n = '+C+'<sup>'+d+'</sup> mod '+n+' = <span class="G">'+M2+'</span>')
+    +(M2===msg?rb('Decrypted: '+M2,'✓ Recovered original message '+msg+'!'):ib('P','Check','Ensure M < n='+n))
+    +ib('C','Why it works?','M<sup>(ed)</sup> ≡ M (mod n) by Euler\'s theorem — because ed ≡ 1 (mod φ(n)).')
+  ];
+  document.getElementById('rsa-out').innerHTML=card('#ffd700','STEP-BY-STEP EXECUTION','<div id="rsa-step"></div>');
+  init_stepper(steps,'rsa-step');
+};
+
+// EUCLIDEAN
+window.pg_euclid=function(){
+  document.getElementById('ct').innerHTML=
+    card('#ff8c00','THEORY — EUCLIDEAN ALGORITHM',
+      '<p class="f11 mb8" style="line-height:1.8">Finds GCD of two integers using repeated division. One of the oldest algorithms (300 BCE). Essential for RSA key generation.</p>'
+      +fm('gcd(a, b) = gcd(b, a mod b) — repeat until remainder = 0')
+    )
+    +card('#00ff88','SIMULATOR',
+      '<div class="r2">'
+      +'<div class="ig"><label class="il">Value a</label><input type="number" id="ea" value="252"></div>'
+      +'<div class="ig"><label class="il">Value b</label><input type="number" id="eb" value="105"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_euclid()">▶ Compute GCD</button>'
+    )
+    +'<div id="euclid-out"></div>';
+};
+window.run_euclid=function(){
+  var a=+document.getElementById('ea').value,b=+document.getElementById('eb').value;
+  var r=gcd_steps(a,b);
+  var rows='<tr><th>Step</th><th>a</th><th>b</th><th>q</th><th>Remainder r</th><th>Equation</th></tr>';
+  r.steps.forEach(function(s,i){
+    rows+='<tr style="'+(s.r===0?'background:rgba(0,255,136,.04)':'')+'"><td class="M">'+(i+1)+'</td>'
+      +'<td class="G">'+s.a+'</td><td class="C">'+s.b+'</td><td class="O">'+s.q+'</td>'
+      +'<td style="color:'+(s.r===0?'#ff0066':'#a8c0d8')+'">'+s.r+'</td>'
+      +'<td class="M f9">'+s.a+'='+s.q+'×'+s.b+'+'+s.r+'</td></tr>';
+  });
+  document.getElementById('euclid-out').innerHTML=
+    card('#ff8c00','STEP-BY-STEP DIVISION',
+      '<div class="tw"><table>'+rows+'</table></div>'
+      +rb('GCD('+a+', '+b+') = '+r.gcd,'When remainder = 0, previous remainder is the GCD')
+    );
+};
+
+// EXTENDED EUCLIDEAN
+window.pg_exteuc=function(){
+  document.getElementById('ct').innerHTML=
+    card('#ff8c00','THEORY — EXTENDED EUCLIDEAN ALGORITHM',
+      '<p class="f11 mb8" style="line-height:1.8">Finds integers x,y (Bézout coefficients) where <b class="Y">ax + by = gcd(a,b)</b>. Used to compute RSA private key d = e<sup>-1</sup> mod φ(n).</p>'
+      +fm('ax + by = gcd(a, b) — find x and y')
+      +ib('C','Modular Inverse','If gcd(a,m)=1, then x is the modular inverse: a·x ≡ 1 (mod m).')
+    )
+    +card('#00ff88','SIMULATOR',
+      '<div class="r2">'
+      +'<div class="ig"><label class="il">Value a</label><input type="number" id="xa" value="240"></div>'
+      +'<div class="ig"><label class="il">Value b</label><input type="number" id="xb" value="46"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_exteuc()">▶ Compute Coefficients</button>'
+    )
+    +'<div id="exteuc-out"></div>';
+};
+window.run_exteuc=function(){
+  var a=+document.getElementById('xa').value,b=+document.getElementById('xb').value;
+  var r=ext_gcd(a,b);
+  var rows='<tr><th>Quotient q</th><th>Remainder r</th><th>s (coeff of a)</th><th>t (coeff of b)</th></tr>';
+  r.rows.forEach(function(row){
+    rows+='<tr style="'+(row.fin?'background:rgba(0,255,136,.04)':'')+'"><td class="O">'+row.q+'</td>'
+      +'<td style="color:'+(row.fin?'#00ff88':'#a8c0d8')+';font-weight:'+(row.fin?'bold':'normal')+'">'+row.r+'</td>'
+      +'<td class="C">'+row.s+'</td><td class="V">'+row.t+'</td></tr>';
+  });
+  var inv=r.gcd===1?((r.x%b)+b)%b:null;
+  document.getElementById('exteuc-out').innerHTML=
+    card('#ff8c00','EXTENDED EUCLIDEAN TABLE',
+      '<div class="tw"><table>'+rows+'</table></div>'
+      +rb('gcd('+a+','+b+') = '+r.gcd,a+'·('+r.x+') + '+b+'·('+r.y+') = '+r.gcd+' &nbsp;|&nbsp; Verify: '+(a*r.x+b*r.y)+'='+r.gcd+' ✓')
+      +(inv!==null?ib('C','Modular Inverse','Since gcd('+a+','+b+')=1, inverse of '+a+' mod '+b+' = <b>'+inv+'</b><br>Verify: '+a+'×'+inv+' mod '+b+' = '+(a*inv%b)+' ✓'):'')
+    );
+};
+
+// FERMAT
+window.pg_fermat=function(){
+  document.getElementById('ct').innerHTML=
+    card('#ff0066','THEORY — FERMAT\'S LITTLE THEOREM',
+      '<p class="f11 mb8" style="line-height:1.8">If p is prime and gcd(a,p)=1, then <b class="Y">a<sup>p-1</sup> ≡ 1 (mod p)</b>. Underpins RSA correctness, Miller-Rabin primality test, and fast modular inverse.</p>'
+      +fm('a<sup>(p-1)</sup> ≡ 1 (mod p) &nbsp;where p is prime')
+      +ib('O','Modular Inverse via Fermat','a<sup>-1</sup> mod p = a<sup>p-2</sup> mod p (since a × a<sup>p-2</sup> = a<sup>p-1</sup> ≡ 1)')
+    )
+    +card('#00ff88','SIMULATOR',
+      '<div class="r2">'
+      +'<div class="ig"><label class="il">Base a</label><input type="number" id="fa" value="3"></div>'
+      +'<div class="ig"><label class="il">Prime p</label><input type="number" id="fp" value="7"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_fermat()">▶ Verify Theorem</button>'
+    )
+    +'<div id="fermat-out"></div>';
+};
+window.run_fermat=function(){
+  var a=+document.getElementById('fa').value,p=+document.getElementById('fp').value;
+  if(!isprime(p)){alert('p must be a prime number!');return;}
+  var rows='<tr><th>k</th><th>'+a+'^k mod '+p+'</th></tr>';
+  for(var i=1;i<=p;i++){
+    var v=modpow(a,i,p);
+    rows+='<tr style="'+(i===p-1?'background:rgba(0,255,136,.04)':'')+'"><td class="O">k='+i+'</td>'
+      +'<td style="color:'+(v===1&&i>1?'#00ff88':'#a8c0d8')+';font-weight:'+(i===p-1?'bold':'normal')+'">'+a+'^'+i+' mod '+p+' = '+v+(v===1&&i>1?' ← ≡ 1 ✓':'')+'</td></tr>';
+  }
+  var val=modpow(a,p-1,p),inv=modpow(a,p-2,p);
+  document.getElementById('fermat-out').innerHTML=
+    card('#ff8c00','VERIFICATION',
+      '<div class="tw"><table>'+rows+'</table></div>'
+      +fm(a+'<sup>'+(p-1)+'</sup> mod '+p+' = <span style="color:'+(val===1?'#00ff88':'#ff0066')+'">'+val+'</span>')
+      +(val===1?rb('✓ THEOREM VERIFIED',a+'^'+(p-1)+' ≡ 1 (mod '+p+')'):ib('P','Error','Result ≠ 1. Check inputs.'))
+      +ib('O','Modular Inverse:',a+'<sup>-1</sup> mod '+p+' = '+a+'^'+(p-2)+' mod '+p+' = <b>'+inv+'</b>')
+      +ib('C','Applications','1. Primality testing (Miller-Rabin)  2. RSA correctness proof  3. Fast modular inverse computation')
+    );
+};
+
+// EULER
+window.pg_euler=function(){
+  document.getElementById('ct').innerHTML=
+    card('#ff0066','THEORY — EULER\'S THEOREM & φ(n)',
+      '<p class="f11 mb8" style="line-height:1.8">If gcd(a,n)=1 then <b class="Y">a<sup>φ(n)</sup> ≡ 1 (mod n)</b>. Euler\'s totient φ(n) counts integers from 1 to n-1 that are coprime to n. Generalizes Fermat\'s theorem.</p>'
+      +fm('a<sup>φ(n)</sup> ≡ 1 (mod n) when gcd(a,n) = 1')
+      +g2(ib('C','Totient Formula','φ(p)=p-1 (prime). φ(pq)=(p-1)(q-1). φ(p<sup>k</sup>)=p<sup>k-1</sup>(p-1).'),
+          ib('O','RSA Connection','M<sup>(ed)</sup> = M<sup>1+kφ(n)</sup> ≡ M (mod n). This is why RSA decryption works!'))
+    )
+    +card('#00ff88','SIMULATOR',
+      '<div class="r2">'
+      +'<div class="ig"><label class="il">Base a</label><input type="number" id="eua" value="3"></div>'
+      +'<div class="ig"><label class="il">Modulus n</label><input type="number" id="eun" value="10"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_euler()">▶ Compute φ(n) & Verify</button>'
+    )
+    +'<div id="euler-out"></div>';
+};
+window.run_euler=function(){
+  var a=+document.getElementById('eua').value,n=+document.getElementById('eun').value;
+  var g=gcd_steps(a,n).gcd,pp=phi(n),val=modpow(a,pp.phi,n);
+  var cops=[];for(var i=1;i<n;i++)if(gcd_steps(i,n).gcd===1)cops.push(i);
+  var body='';
+  if(g!==1){body=ib('P','Error','gcd('+a+','+n+')='+g+' ≠ 1. Euler\'s theorem needs gcd(a,n)=1. Choose different a.');}
+  else{
+    body='<p class="f11 mb8">Prime factors of n='+n+': ['+pp.factors.join(', ')+']</p>'
+      +fm('φ('+n+') = '+n+' × ∏(1-1/p) = <span class="G">'+pp.phi+'</span>')
+      +'<p class="f9 M mb8">Integers coprime to '+n+' ('+pp.phi+' total):</p>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:9px">'
+      +cops.map(function(c){return'<span style="background:#060e1a;border:1px solid #162235;padding:2px 6px;border-radius:3px;font-size:9px;color:#00ff88">'+c+'</span>';}).join('')
+      +'</div>'
+      +fm(a+'<sup>φ('+n+')</sup> mod '+n+' = '+a+'<sup>'+pp.phi+'</sup> mod '+n+' = <span style="color:'+(val===1?'#00ff88':'#ff0066')+'">'+val+'</span>')
+      +(val===1?rb('✓ EULER\'S THEOREM VERIFIED',a+'^'+pp.phi+' ≡ 1 (mod '+n+')'):ib('P','Error','Result ≠ 1. Try different a.'));
+  }
+  document.getElementById('euler-out').innerHTML=card('#ff8c00','RESULTS',body);
+};
+
+// MODULAR ARITHMETIC
+window.pg_modular=function(){
+  document.getElementById('ct').innerHTML=
+    card('#9955ff','THEORY — MODULAR ARITHMETIC',
+      '<p class="f11 mb8" style="line-height:1.8">Foundation of all modern cryptography. <b class="Y">a mod m</b> = remainder when a is divided by m. Numbers wrap around like a clock.</p>'
+      +fm('(a+b) mod m = ((a mod m)+(b mod m)) mod m — same for × and −')
+      +ib('V','Key Property','Modular exponentiation (a^b mod m) can be computed efficiently using square-and-multiply — O(log b) multiplications.')
+    )
+    +card('#00ff88','MODULAR CALCULATOR',
+      '<div class="r3">'
+      +'<div class="ig"><label class="il">Value x</label><input type="number" id="mx" value="17"></div>'
+      +'<div class="ig"><label class="il">Value y</label><input type="number" id="my" value="8"></div>'
+      +'<div class="ig"><label class="il">Modulus m</label><input type="number" id="mm" value="12"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_mod()">▶ Compute All Operations</button>'
+    )
+    +'<div id="mod-out"></div>';
+};
+window.run_mod=function(){
+  var x=+document.getElementById('mx').value,y=+document.getElementById('my').value,m=+document.getElementById('mm').value;
+  var add=((x+y)%m+m)%m,sub=((x-y)%m+m)%m,mul=((x*y)%m+m)%m,pw=modpow(x,y,m),inv=modinv(((x%m)+m)%m,m);
+  document.getElementById('mod-out').innerHTML=
+    card('#ff8c00','RESULTS (mod '+m+')',
+      '<div class="tw"><table>'
+      +'<tr><th>Operation</th><th>Expression</th><th>Result</th></tr>'
+      +'<tr><td>Addition</td><td class="M">('+x+'+'+y+') mod '+m+'</td><td class="G">'+add+'</td></tr>'
+      +'<tr><td>Subtraction</td><td class="M">('+x+'-'+y+') mod '+m+'</td><td class="C">'+sub+'</td></tr>'
+      +'<tr><td>Multiplication</td><td class="M">('+x+'×'+y+') mod '+m+'</td><td class="O">'+mul+'</td></tr>'
+      +'<tr><td>Exponentiation</td><td class="M">'+x+'^'+y+' mod '+m+'</td><td class="V">'+pw+'</td></tr>'
+      +'<tr><td>Modular Inverse of x</td><td class="M">'+x+'<sup>-1</sup> mod '+m+'</td>'
+      +'<td style="color:'+(inv!==null?'#ff0066':'#3a5570')+'">'+(inv!==null?inv:'Does not exist (gcd≠1)')+'</td></tr>'
+      +'</table></div>'
+      +(inv!==null?ib('C','Verify inverse',x+' × '+inv+' mod '+m+' = '+(x*inv%m)+' (should be 1) ✓'):'')
+      +'<p class="f9 M mt8 mb8">Clock visualization — <span class="G">green = ('+x+'+'+y+') mod '+m+' = '+add+'</span></p>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:3px">'
+      +Array.from({length:m},function(_,i){return'<span style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:'+(i===add?'rgba(0,255,136,.3)':'#060e1a')+';border:1px solid #162235;border-radius:3px;font-size:9px">'+i+'</span>';}).join('')
+      +'</div>'
+    );
+};
+
+// CAESAR
+window.pg_caesar=function(){
+  window._cmd='encrypt';
+  document.getElementById('ct').innerHTML=
+    card('#ffd700','THEORY — CAESAR CIPHER',
+      '<p class="f11 mb8" style="line-height:1.8">Shifts each letter by a fixed amount. Julius Caesar used shift 3. Only 25 possible keys — trivially broken by brute force.</p>'
+      +fm('Encrypt: C = (P + shift) mod 26 &nbsp;|&nbsp; Decrypt: P = (C − shift + 26) mod 26')
+    )
+    +card('#00ff88','SIMULATOR',
+      '<div class="r2">'
+      +'<div class="ig"><label class="il" id="ca-lbl">Plaintext</label><input type="text" id="ca-txt" value="HELLO WORLD"></div>'
+      +'<div class="ig"><label class="il">Shift (0-25)</label><input type="number" id="ca-sh" value="3" min="0" max="25"></div>'
+      +'</div>'
+      +'<div class="brow mb8">'
+      +'<button class="bg" id="ca-eb" onclick="ca_mode(\'encrypt\')">🔒 Encrypt</button>'
+      +'<button class="bo" id="ca-db" onclick="ca_mode(\'decrypt\')">🔓 Decrypt</button>'
+      +'</div>'
+      +'<button class="bg" onclick="run_caesar()">▶ Run</button>'
+    )
+    +'<div id="caesar-out"></div>';
+};
+window.ca_mode=function(m){
+  window._cmd=m;
+  document.getElementById('ca-lbl').textContent=m==='encrypt'?'Plaintext':'Ciphertext';
+  document.getElementById('ca-eb').className='btn '+(m==='encrypt'?'bg':'bo');
+  document.getElementById('ca-db').className='btn '+(m==='decrypt'?'bc':'bo');
+};
+window.run_caesar=function(){
+  var text=document.getElementById('ca-txt').value,shift=+document.getElementById('ca-sh').value;
+  var r=caesar(text,shift,window._cmd==='decrypt');
+  var chips=r.steps.map(function(s){
+    return s.skip?'<div class="cc sk"><div class="co">'+s.c+'</div><div class="ce">'+s.c+'</div></div>'
+      :'<div class="cc ac"><div class="co">'+s.c+'</div><div class="ck">'+s.f+'</div><div class="ce">'+s.enc+'</div></div>';
+  }).join('');
+  var rows=r.steps.filter(function(s){return!s.skip;}).map(function(s){
+    return'<tr><td class="O">'+s.c+'</td><td>'+s.p+'</td><td class="C">'+s.s+'</td><td class="G">'+s.en+'</td><td class="G bold">'+s.enc+'</td></tr>';
+  }).join('');
+  document.getElementById('caesar-out').innerHTML=
+    card('#ffd700','CHARACTER TRANSFORMATIONS',
+      '<p class="f9 M mb8">TOP = input | MIDDLE = formula | BOTTOM = output</p>'
+      +'<div class="cr">'+chips+'</div>'
+      +rb(r.result,window._cmd==='decrypt'?'Decrypted text':'Encrypted text (shift='+shift+')')
+      +'<div class="tw mt8"><table>'
+      +'<tr><th>Input</th><th>Pos P</th><th>Shift s</th><th>Out pos</th><th>Output</th></tr>'
+      +rows+'</table></div>'
+    );
+};
+
+// PLAYFAIR
+window.pg_playfair=function(){
+  document.getElementById('ct').innerHTML=
+    card('#ffd700','THEORY — PLAYFAIR CIPHER',
+      '<p class="f11 mb8" style="line-height:1.8">Encrypts letter <b class="Y">pairs (bigrams)</b> using a 5×5 key matrix. Much stronger than Caesar — 676 possible bigrams. Used in WWI/WWII.</p>'
+      +g3(ib('G','Same Row','Shift each right by 1 (wrap around)'),
+          ib('C','Same Column','Shift each down by 1 (wrap around)'),
+          ib('O','Rectangle','Map to same-row corner'))
+    )
+    +card('#00ff88','SIMULATOR',
+      '<div class="r2">'
+      +'<div class="ig"><label class="il">Plaintext</label><input type="text" id="pf-txt" value="HELLO"></div>'
+      +'<div class="ig"><label class="il">Key</label><input type="text" id="pf-key" value="KEYWORD"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_pf()">▶ Encrypt</button>'
+    )
+    +'<div id="pf-out"></div>';
+};
+window.run_pf=function(){
+  var text=document.getElementById('pf-txt').value,key=document.getElementById('pf-key').value;
+  var r=pf_enc(text,key);
+  window._pf=r;
+  var cells=r.grid.flat().map(function(ch,i){return'<div class="pc" id="pfc'+i+'">'+ch+'</div>';}).join('');
+  var steplist=r.steps.map(function(s,i){
+    return'<div onclick="pf_hi('+i+')" style="display:flex;align-items:center;gap:6px;padding:5px 8px;background:#060e1a;border:1px solid #162235;border-radius:3px;cursor:pointer;margin-bottom:3px;font-size:11px" id="pfs'+i+'">'
+      +'<b class="G">'+s.A+s.B+'</b><span class="M">→</span><b class="C">'+s.ca+s.cb+'</b>'
+      +'<span class="M f9" style="margin-left:auto">'+s.rule+'</span></div>';
+  }).join('');
+  document.getElementById('pf-out').innerHTML=
+    card('#ffd700','PLAYFAIR GRID & ENCRYPTION',
+      '<div class="g2">'
+      +'<div><p class="f9 M mb8">5×5 KEY MATRIX (J→I)</p><div class="pg">'+cells+'</div></div>'
+      +'<div><p class="f9 M mb8">STEPS (click to highlight)</p>'+steplist+'</div>'
+      +'</div>'
+      +rb(r.result,'Encrypted ciphertext')
+    );
+};
+window.pf_hi=function(idx){
+  var r=window._pf;if(!r)return;
+  document.querySelectorAll('.pc').forEach(function(c){c.className='pc';});
+  document.querySelectorAll('[id^=pfs]').forEach(function(c){c.style.borderColor='#162235';});
+  var s=r.steps[idx];
+  r.grid.forEach(function(row,ri){row.forEach(function(ch,ci){
+    var i=ri*5+ci,el=document.getElementById('pfc'+i);if(!el)return;
+    if(ri===s.pa.r&&ci===s.pa.c)el.className='pc h1';
+    else if(ri===s.pb.r&&ci===s.pb.c)el.className='pc h2';
+  });});
+  var se=document.getElementById('pfs'+idx);if(se)se.style.borderColor='#00c4ff';
+};
+
+// VIGENERE
+window.pg_vigenere=function(){
+  window._vm='encrypt';
+  document.getElementById('ct').innerHTML=
+    card('#ffd700','THEORY — VIGENÈRE CIPHER',
+      '<p class="f11 mb8" style="line-height:1.8">Uses a <b class="Y">repeating keyword</b> to shift each letter by a different amount. Considered unbreakable for 300 years. Vulnerable to Kasiski test.</p>'
+      +fm('Encrypt: C[i]=(P[i]+K[i]) mod 26 &nbsp;|&nbsp; Decrypt: P[i]=(C[i]-K[i]+26) mod 26')
+      +ib('C','Key Cycling','Key LEMON → L,E,M,O,N,L,E,M,O,N... Each position uses a different shift.')
+    )
+    +card('#00ff88','SIMULATOR',
+      '<div class="r2">'
+      +'<div class="ig"><label class="il" id="vi-lbl">Plaintext</label><input type="text" id="vi-txt" value="ATTACKATDAWN"></div>'
+      +'<div class="ig"><label class="il">Key</label><input type="text" id="vi-key" value="LEMON"></div>'
+      +'</div>'
+      +'<div class="brow mb8">'
+      +'<button class="bg" id="vi-eb" onclick="vi_mode(\'encrypt\')">🔒 Encrypt</button>'
+      +'<button class="bo" id="vi-db" onclick="vi_mode(\'decrypt\')">🔓 Decrypt</button>'
+      +'</div>'
+      +'<button class="bg" onclick="run_vig()">▶ Run</button>'
+    )
+    +'<div id="vig-out"></div>';
+};
+window.vi_mode=function(m){
+  window._vm=m;
+  document.getElementById('vi-lbl').textContent=m==='encrypt'?'Plaintext':'Ciphertext';
+  document.getElementById('vi-eb').className='btn '+(m==='encrypt'?'bg':'bo');
+  document.getElementById('vi-db').className='btn '+(m==='decrypt'?'bc':'bo');
+};
+window.run_vig=function(){
+  var text=document.getElementById('vi-txt').value.toUpperCase(),key=document.getElementById('vi-key').value.toUpperCase();
+  var r=vigenere(text,key,window._vm==='decrypt');
+  var chips=r.steps.map(function(s){
+    return s.skip?'<div class="cc sk"><div class="co">'+s.c+'</div><div class="ce">'+s.c+'</div></div>'
+      :'<div class="cc ac"><div class="co">'+s.c+'</div><div class="ck">'+s.kc+'('+s.kv+')</div><div class="ce">'+s.enc+'</div></div>';
+  }).join('');
+  var rows=r.steps.filter(function(s){return!s.skip;}).map(function(s){
+    return'<tr><td class="O">'+s.c+'</td><td>'+s.p+'</td><td class="C">'+s.kc+'</td><td>'+s.kv+'</td>'
+      +'<td class="M f9">'+s.f+'</td><td class="G">'+s.en+'</td><td class="G bold">'+s.enc+'</td></tr>';
+  }).join('');
+  document.getElementById('vig-out').innerHTML=
+    card('#ffd700','CHARACTER TRANSFORMATIONS',
+      '<p class="f9 M mb8">TOP = input | MIDDLE = key char (value) | BOTTOM = output</p>'
+      +'<div class="cr">'+chips+'</div>'
+      +rb(r.result,window._vm==='decrypt'?'Plaintext':'Ciphertext')
+      +'<div class="tw mt8"><table>'
+      +'<tr><th>Plain</th><th>P</th><th>Key</th><th>K</th><th>Formula</th><th>C</th><th>Cipher</th></tr>'
+      +rows+'</table></div>'
+    );
+};
+
+// DES
+window.pg_des=function(){
+  document.getElementById('ct').innerHTML=
+    card('#00ff88','THEORY — DES (DATA ENCRYPTION STANDARD)',
+      '<p class="f11 mb8" style="line-height:1.8">US federal standard 1977-2001. Symmetric block cipher: <b class="G">56-bit key, 64-bit blocks, 16-round Feistel network</b>. Cracked in 22 hours in 1999. Use AES instead.</p>'
+      +g2(ib('G','Parameters','Block: 64 bits | Key: 56 bits | Rounds: 16 | Structure: Feistel'),
+          ib('C','Feistel Advantage','Encryption and decryption use the SAME circuit — just reverse the round keys!'))
+    )
+    +card('#ffd700','EDUCATIONAL SIMULATION — DES STRUCTURE','<div id="des-step"></div>');
+  var rounds='';
+  for(var i=1;i<=16;i++){
+    rounds+='<div style="display:flex;align-items:center;gap:7px;padding:4px 8px;background:#060e1a;border:1px solid #162235;border-radius:3px;margin-bottom:3px;font-size:10px">'
+      +'<span class="V" style="width:22px">R'+i+'</span>'
+      +'<div style="flex:1;height:2px;background:#00ff88;border-radius:2px;width:'+(55+i*2)+'%"></div>'
+      +'<span class="M f9">L'+i+'=R'+(i-1)+', R'+i+'=L'+(i-1)+'⊕f(R'+(i-1)+',K'+i+')</span></div>';
+  }
+  var steps=[
+    '<p class="f11 mb8"><b class="G">Initial Permutation (IP)</b> scrambles 64-bit plaintext according to a fixed table. Does NOT add security — helps hardware implementation.</p>'
+    +g2(st(64,'Input bits (plaintext)'),st(56,'Effective key bits','#00c4ff'))
+    +'<div style="display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap">'
+    +'<div class="st" style="flex:1">64-bit Plaintext<br><span class="O f9">bits: 58,50,42,34...</span></div>'
+    +'<span class="M">⟶ IP ⟶</span>'
+    +'<div class="st" style="flex:1">L₀ (32 bits) + R₀ (32 bits)<br><span class="C f9">Two halves</span></div></div>',
+
+    '<p class="f11 mb8"><b class="G">16-Round Feistel Network</b>. Each round: new L = old R; new R = old L XOR f(R, K_i)</p>'
+    +'<div class="g2 mb8"><div class="st"><b class="G">L<sub>i+1</sub></b> = R<sub>i</sub><br><span class="M f9">Left = old right</span></div>'
+    +'<div class="st"><b class="C">R<sub>i+1</sub></b> = L<sub>i</sub> ⊕ f(R<sub>i</sub>,K<sub>i</sub>)<br><span class="M f9">XOR with f()</span></div></div>'
+    +rounds,
+
+    '<p class="f11 mb8"><b class="G">f Function</b> — the core of DES security. 4 steps:</p>'
+    +'<div style="display:flex;flex-direction:column;gap:6px">'
+    +[['Expansion (E)','R: 32 bits → 48 bits (duplicate some bits)','#00ff88'],
+      ['Key XOR','XOR expanded R with 48-bit round key K_i','#00c4ff'],
+      ['S-Box Substitution','8 S-boxes: 6 bits → 4 bits each (NON-LINEAR!)','#ff8c00'],
+      ['Permutation (P)','Rearrange 32 bits per fixed P-table','#9955ff']]
+    .map(function(x,i){return'<div style="display:flex;gap:8px;background:#060e1a;padding:8px;border-radius:3px;border-left:2px solid '+x[2]+'"><span style="color:'+x[2]+';font-size:10px;font-weight:bold;min-width:120px">'+i+'. '+x[0]+'</span><span class="f11">'+x[1]+'</span></div>';}).join('')
+    +'</div>'
+    +ib('O','S-Boxes are critical!','ONLY non-linear step. Without S-boxes, DES is trivially broken by linear algebra. Each maps 6 bits → 4 bits via lookup table.'),
+
+    '<p class="f11 mb8"><b class="G">Final Permutation (FP)</b> — applied after 16 rounds. Exact inverse of IP.</p>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap">'
+    +'<div class="st" style="flex:1">L₁₆ + R₁₆<br><span class="M f9">After 16 rounds</span></div><span class="M">⟶ FP ⟶</span>'
+    +'<div class="st" style="flex:1">64-bit Ciphertext<br><span class="G f9">Encrypted!</span></div></div>'
+    +ib('P','DES is BROKEN','56-bit key too short. Cracked in 22 hours (1999). Use AES-128/256!')
+    +ib('C','Triple DES (3DES)','C = DES_K3(DES_K2⁻¹(DES_K1(M))). Effective 112-bit security. Legacy use only.')
+  ];
+  init_stepper(steps,'des-step');
+};
+
+// AES
+window.pg_aes=function(){
+  document.getElementById('ct').innerHTML=
+    card('#00c4ff','THEORY — AES (ADVANCED ENCRYPTION STANDARD)',
+      '<p class="f11 mb8" style="line-height:1.8">Global standard since 2001. <b class="C">128-bit block</b>, 128/192/256-bit keys. AES-256 approved for top-secret data. Used in HTTPS, WiFi (WPA2), disk encryption.</p>'
+      +g2(ib('G','AES vs DES','128-bit block, variable key, SP-network (not Feistel), faster in both software and hardware.'),
+          ib('C','4 Operations','SubBytes (confusion) + ShiftRows + MixColumns + AddRoundKey (diffusion)'))
+    )
+    +card('#ffd700','EDUCATIONAL SIMULATION — AES ROUND OPERATIONS','<div id="aes-step"></div>');
+  var ex=['19','a0','9a','e9','3d','f4','c6','f8','e3','e2','8d','48','be','2b','2a','08'];
+  var sb=['d4','e0','b8','1e','27','bf','b4','41','11','98','5d','52','ae','f1','e5','30'];
+  var sh=['d4','e0','b8','1e','bf','b4','41','27','5d','52','11','98','30','ae','f1','e5'];
+  function mat(cells,hiset){
+    return'<div class="ag">'+cells.map(function(v,i){return'<div class="ac2'+(hiset&&hiset.indexOf(i)>=0?' hi':'')+'">'+v+'</div>';}).join('')+'</div>';
+  }
+  var steps=[
+    '<p class="f11 mb8">AES operates on a <b class="C">4×4 matrix of bytes</b> (the "state"). Each cell = 1 byte. AES-128: 10 rounds total.</p>'
+    +'<div class="g2 mt8"><div><p class="f9 M mb8">INITIAL STATE MATRIX</p>'+mat(ex)+'</div>'
+    +'<div>'+ib('G','AES-128','Block: 128 bits (4×4 bytes) | Key: 128 bits | Rounds: 10')+ib('C','Security','No practical attacks known. Best attack only 4× faster than brute force.')+'</div></div>',
+
+    '<p class="f11 mb8"><b class="G">SubBytes</b>: Each byte replaced by its S-box value. ONLY non-linear step — provides confusion.</p>'
+    +'<div class="g2 mt8"><div><p class="f9 M mb8">BEFORE</p>'+mat(ex)+'</div><div><p class="f9 M mb8">AFTER (diagonal highlighted)</p>'+mat(sb,[0,5,10,15])+'</div></div>'
+    +ib('O','S-Box','Computed as multiplicative inverse in GF(2⁸) + affine transform. Example: 0x19 → 0xd4'),
+
+    '<p class="f11 mb8"><b class="C">ShiftRows</b>: Row 0: unchanged. Row 1: shift left 1. Row 2: left 2. Row 3: left 3.</p>'
+    +'<div class="g2 mt8"><div><p class="f9 M mb8">BEFORE</p>'+mat(sb)+'</div><div><p class="f9 M mb8">AFTER (row 1 highlighted)</p>'+mat(sh,[4,5,6,7])+'</div></div>'
+    +'<div style="margin-top:8px">'+['Row 0: unchanged','Row 1: ← shift 1','Row 2: ← shift 2','Row 3: ← shift 3'].map(function(r,i){return'<p style="font-size:10px;color:'+(i===0?'#3a5570':'#00c4ff')+';padding:2px 0">'+r+'</p>';}).join('')+'</div>',
+
+    '<p class="f11 mb8"><b class="V">MixColumns</b>: Each column multiplied by a fixed matrix over GF(2⁸). Provides strong diffusion.</p>'
+    +fm('[2 3 1 1] × column = new column (arithmetic over GF(2⁸))')
+    +ib('C','Avalanche Effect','Changing 1 bit affects ALL 16 bytes after just 2 rounds!')
+    +ib('O','GF(2⁸)','All arithmetic in Galois Field where 2⁸=0. Keeps bytes in range, provides algebraic properties.'),
+
+    '<p class="f11 mb8"><b class="Y">AddRoundKey</b>: XOR state with round key — makes AES key-dependent.</p>'
+    +fm('state = state ⊕ round_key')
+    +g2(ib('G','Key Schedule','AES-128 expands 128-bit key into 11 round keys using SubBytes+RotWord+XOR.'),
+        ib('P','Final Round','Round 10 skips MixColumns, making structure symmetric for decryption.'))
+    +'<div class="rb mt8"><div style="font-size:11px;color:#00c4ff;margin-bottom:5px">AES-128 ROUND STRUCTURE</div>'
+    +'<div class="f11 M" style="line-height:1.9">Round 0: AddRoundKey (initial)<br>'
+    +'Rounds 1-9: SubBytes → ShiftRows → MixColumns → AddRoundKey<br>'
+    +'Round 10 (final): SubBytes → ShiftRows → AddRoundKey</div></div>'
+  ];
+  init_stepper(steps,'aes-step');
+};
+
+// SHA-256
+window.pg_sha256=function(){
+  document.getElementById('ct').innerHTML=
+    card('#9955ff','THEORY — SHA-256 HASHING',
+      '<p class="f11 mb8" style="line-height:1.8">Produces a fixed <b class="V">256-bit (64 hex char) fingerprint</b> of any input. Used in Bitcoin, SSL certificates, digital signatures, password storage (bcrypt uses it internally).</p>'
+      +g3(ib('G','One-Way','Cannot recover input from hash (preimage resistance).'),
+          ib('C','Deterministic','Same input always → same hash.'),
+          ib('O','Avalanche','1 bit change → ~50% of output bits change.'))
+      +ib('V','SHA-256 Internals','64 rounds of compression. 512-bit block processing. 8 state variables (a-h) × 32 bits. Uses AND, OR, XOR, NOT, ROTR, SHR, ADD mod 2³².')
+    )
+    +card('#00ff88','LIVE SHA-256 COMPUTER (Real Browser Crypto API)',
+      '<div class="ig"><label class="il">Input text</label><textarea id="sh-txt" rows="3">hello world</textarea></div>'
+      +'<div class="brow">'
+      +'<button class="bg" onclick="run_sha()">▶ Compute SHA-256</button>'
+      +'<button class="bo" onclick="run_sha_av()">⚡ Avalanche Demo</button>'
+      +'</div>'
+    )
+    +'<div id="sha-out"></div>';
+};
+window.run_sha=async function(){
+  var text=document.getElementById('sh-txt').value;
+  document.getElementById('sha-out').innerHTML='<div class="card"><p class="M f11">Computing...</p></div>';
+  var hash=await sha256(text);
+  var chunks=hash.match(/.{1,8}/g)||[];
+  var disp=chunks.map(function(ch,i){return'<span style="color:'+(i%2===0?'#00ff88':'#00c4ff')+'">'+ch+' </span>';}).join('');
+  document.getElementById('sha-out').innerHTML=
+    card('#9955ff','HASH OUTPUT',
+      '<p class="f9 M mb8">SHA-256("'+text.substring(0,50)+(text.length>50?'...':'')+'") = 256 bits:</p>'
+      +'<div style="background:#060e1a;border:1px solid #162235;border-radius:4px;padding:9px;font-size:11px;word-break:break-all;line-height:1.9">'+disp+'</div>'
+      +g3(st(256,'Output bits'),st(64,'Hex chars','#00c4ff'),st(text.length,'Input bytes','#ff8c00'))
+    );
+};
+window.run_sha_av=async function(){
+  var text=document.getElementById('sh-txt').value;
+  document.getElementById('sha-out').innerHTML='<div class="card"><p class="M f11">Computing both hashes...</p></div>';
+  var h1=await sha256(text),h2=await sha256(text+' ');
+  var diff=0;
+  for(var i=0;i<h1.length&&i<h2.length;i++){diff+=(parseInt(h1[i],16)^parseInt(h2[i],16)).toString(2).replace(/0/g,'').length;}
+  document.getElementById('sha-out').innerHTML=
+    card('#ff8c00','AVALANCHE EFFECT',
+      '<p class="f11 G mb8">Input 1: "'+text+'"</p>'
+      +'<div style="background:#060e1a;padding:8px;border-radius:4px;font-size:10px;word-break:break-all;color:#00ff88;margin-bottom:9px">'+h1+'</div>'
+      +'<p class="f11 C mb8">Input 2: "'+text+' " (added one space)</p>'
+      +'<div style="background:#060e1a;padding:8px;border-radius:4px;font-size:10px;word-break:break-all;color:#00c4ff;margin-bottom:9px">'+h2+'</div>'
+      +ib('O','Avalanche: ~'+diff+' bits changed out of 256 ('+Math.round(diff/256*100)+'%)','Adding ONE space changed nearly half the output bits! This is a critical security property of cryptographic hash functions.')
+    );
+};
+
+// DIGITAL SIGNATURES
+window.pg_digsig=function(){
+  document.getElementById('ct').innerHTML=
+    card('#ff0066','THEORY — DIGITAL SIGNATURES',
+      '<p class="f11 mb8" style="line-height:1.8">Provides <b class="Y">authentication, integrity, and non-repudiation</b> using asymmetric crypto. Used in SSL certificates, code signing, blockchain, email (S/MIME).</p>'
+      +g3(ib('P','Signing','Alice signs with PRIVATE key: S = M<sup>d</sup> mod n'),
+          ib('G','Verification','Bob verifies with PUBLIC key: M = S<sup>e</sup> mod n'),
+          ib('C','Real Usage','In practice: sign SHA-256(M), not raw M.'))
+    )
+    +card('#00ff88','INTERACTIVE SIMULATOR',
+      '<div class="r3">'
+      +'<div class="ig"><label class="il">Prime p</label><input type="number" id="ds-p" value="17"></div>'
+      +'<div class="ig"><label class="il">Prime q</label><input type="number" id="ds-q" value="11"></div>'
+      +'<div class="ig"><label class="il">Message M (< p×q)</label><input type="number" id="ds-m" value="88"></div>'
+      +'</div>'
+      +'<button class="bg" onclick="run_digsig()">▶ Sign & Verify</button>'
+    )
+    +'<div id="ds-out"></div>';
+};
+window.run_digsig=function(){
+  var p=+document.getElementById('ds-p').value,q=+document.getElementById('ds-q').value,msg=+document.getElementById('ds-m').value;
+  if(!isprime(p)||!isprime(q)){alert('p and q must be prime!');return;}
+  var n=p*q,ph=(p-1)*(q-1),e=7;
+  while(gcd_steps(e,ph).gcd!==1)e++;
+  var d=modinv(e,ph);
+  if(!d){alert('Could not compute key. Try different primes.');return;}
+  var sig=modpow(msg,d,n),ver=modpow(sig,e,n);
+  var steps=[
+    '<p class="f11 mb8">Alice generates RSA keys. <b class="Y">Private d for signing, public e for verifying.</b></p>'
+    +g2(ib('P','Alice Private Key (SIGN)','d='+d+', n='+n+' — NEVER share!'),
+        ib('G','Alice Public Key (VERIFY)','e='+e+', n='+n+' — share openly')),
+
+    '<p class="f11 mb8"><b class="G">Alice signs</b> message M='+msg+' with her private key d:</p>'
+    +fm('S = M<sup>d</sup> mod n = '+msg+'<sup>'+d+'</sup> mod '+n+' = <span class="P">'+sig+'</span>')
+    +g2(st(msg,'Message M','#a8c0d8'),st(sig,'Signature S','#ff0066'))
+    +ib('C','Why only Alice?','Only she has private key d. Without d, computing M^d requires factoring n='+n+'. Infeasible for large n.'),
+
+    '<p class="f11 mb8"><b class="G">Bob verifies</b> (M='+msg+', S='+sig+') using Alice\'s PUBLIC key e:</p>'
+    +fm('M\' = S<sup>e</sup> mod n = '+sig+'<sup>'+e+'</sup> mod '+n+' = <span style="color:'+(ver===msg?'#00ff88':'#ff0066')+'">'+ver+'</span>')
+    +(ver===msg?'<div class="rb"><div style="font-size:22px;margin-bottom:5px">✅</div><div class="rv">SIGNATURE VALID</div><div class="rl">Recovered M\'='+ver+' = original M='+msg+' ✓</div></div>':ib('P','INVALID','M\'≠M. Message was tampered!'))
+    +ib('O','Three Guarantees','1. Authentication: only Alice could sign.  2. Integrity: change to M breaks signature.  3. Non-repudiation: Alice cannot deny signing.')
+  ];
+  document.getElementById('ds-out').innerHTML=card('#ffd700','STEP-BY-STEP','<div id="ds-step"></div>');
+  init_stepper(steps,'ds-step');
+};
+
+// QUIZ
+var QD=[
+  {q:'In Diffie-Hellman, what makes it secure?',opts:['Integer Factorization','Discrete Logarithm Problem','Graph Isomorphism','NP-completeness'],ans:1},
+  {q:'RSA: if p=11, q=13, what is n?',opts:['121','143','133','169'],ans:1},
+  {q:"Euler's totient φ(15) = ?",opts:['6','8','10','12'],ans:1},
+  {q:"Fermat's Theorem: a^(p-1) ≡ ? (mod p) for prime p",opts:['0','1','a','p'],ans:1},
+  {q:'gcd(48, 18) = ?',opts:['6','3','9','12'],ans:0},
+  {q:'Caesar cipher shift 3: encrypt A → ?',opts:['C','D','B','E'],ans:1},
+  {q:'Playfair cipher encrypts text in groups of:',opts:['Single letters','Pairs (bigrams)','Trigrams','Bytes'],ans:1},
+  {q:'AES-128 uses how many rounds?',opts:['8','10','12','16'],ans:1},
+  {q:'DES uses how many effective key bits?',opts:['64','56','48','128'],ans:1},
+  {q:'SHA-256 produces how many output bits?',opts:['128','160','256','512'],ans:2},
+  {q:'Which is a symmetric cipher?',opts:['RSA','Diffie-Hellman','AES','ElGamal'],ans:2},
+  {q:'Digital signatures provide:',opts:['Confidentiality only','Anonymity','Authentication + Integrity + Non-repudiation','Speed'],ans:2},
+];
+var QA={},QS=false;
+
+window.pg_quiz=function(){
+  QA={};QS=false;render_quiz();
+};
+function render_quiz(){
+  var h='';
+  if(QS){
+    var score=QD.filter(function(q,i){return QA[i]===q.ans;}).length;
+    h+='<div class="card">'+rb(score+' / '+QD.length,score>=10?'🏆 Excellent! You\'ve mastered cryptography!':score>=7?'✅ Good work! Review the weaker topics.':'📚 Keep studying! Try each algorithm simulator.')+'</div>';
+  }
+  QD.forEach(function(q,qi){
+    h+='<div class="qc"><div class="qq"><span class="M f9">Q'+(qi+1)+'. </span>'+q.q+'</div>';
+    q.opts.forEach(function(opt,oi){
+      var cls='qo';
+      if(QS){if(oi===q.ans)cls+=' ok';else if(QA[qi]===oi)cls+=' no';}
+      else if(QA[qi]===oi)cls+=' sel';
+      h+='<div class="'+cls+'" onclick="qsel('+qi+','+oi+')">'
+        +'<span style="width:17px;height:17px;border:1px solid currentColor;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0">'
+        +(QS&&oi===q.ans?'✓':QS&&QA[qi]===oi&&oi!==q.ans?'✗':String.fromCharCode(65+oi))+'</span>'
+        +opt+'</div>';
+    });
+    h+='</div>';
+  });
+  if(!QS)h+='<div class="brow"><button class="bg" onclick="qsub()">Submit Answers</button></div>';
+  else h+='<div class="brow"><button class="bg" onclick="pg_quiz()">↺ Try Again</button></div>';
+  document.getElementById('ct').innerHTML=h;
+}
+window.qsel=function(qi,oi){if(QS)return;QA[qi]=oi;render_quiz();};
+window.qsub=function(){QS=true;render_quiz();};
+
+// ─── START ───────────────────────────────────────────────────
+show('dash');
+</script>
+</body>
+</html>
